@@ -68,6 +68,153 @@ class DatabaseOperations:
         else:
             return data
 
+    def fetch_all_records(self, table):
+        """Return every row from one of the application's known tables."""
+        allowed_tables = {"customers", "accounts"}
+        if table not in allowed_tables or not self.__connection_check():
+            return False
+        try:
+            self.__cursor.execute(f"SELECT * FROM {table} ORDER BY 1;")
+            columns = [column[0] for column in self.__cursor.description]
+            return [dict(zip(columns, row)) for row in self.__cursor.fetchall()]
+        except pg8000.dbapi.Error as error:
+            print(f"Database operations failed, due to {error}")
+            return False
+        except Exception as error:
+            print(f"UNEXPECTED ERROR : {error}")
+            return False
+
+    def fetch_customer_accounts(self, customer_id):
+        if not self.__connection_check():
+            return False
+        try:
+            self.__cursor.execute("""
+                SELECT account_id, customer_id, account_type, balance, account_status
+                FROM accounts WHERE customer_id = %s ORDER BY account_id;
+            """, (customer_id,))
+            columns = [column[0] for column in self.__cursor.description]
+            return [dict(zip(columns, row)) for row in self.__cursor.fetchall()]
+        except pg8000.dbapi.Error as error:
+            print(f"Database operations failed, due to {error}")
+            return False
+
+    def fetch_accounts_by_status(self, status):
+        if status not in {"ACTIVE", "FROZEN", "CLOSED"} or not self.__connection_check():
+            return False
+        try:
+            self.__cursor.execute("""
+                SELECT account_id, customer_id, account_type, account_status
+                FROM accounts WHERE account_status = %s ORDER BY account_id;
+            """, (status,))
+            columns = [column[0] for column in self.__cursor.description]
+            return [dict(zip(columns, row)) for row in self.__cursor.fetchall()]
+        except pg8000.dbapi.Error as error:
+            print(f"Database operations failed, due to {error}")
+            return False
+        except Exception as error:
+            print(f"UNEXPECTED ERROR : {error}")
+            return False
+
+    def reset_customer_pin(self, account_id, pin_hash):
+        """Replace a PIN hash only when the account is not closed."""
+        if not self.__connection_check():
+            return False
+        try:
+            self.__cursor.execute("""
+                UPDATE accounts SET pin_hash = %s
+                WHERE account_id = %s AND account_status <> 'CLOSED';
+            """, (pin_hash, account_id))
+            if self.__cursor.rowcount != 1:
+                self.__connection.rollback()
+                return False
+            self.__connection.commit()
+            return True
+        except pg8000.dbapi.Error as error:
+            print(f"Database operations failed, due to {error}")
+            self.__connection.rollback()
+            return False
+        except Exception as error:
+            print(f"UNEXPECTED ERROR : {error}")
+            self.__connection.rollback()
+            return False
+
+    def create_manager(self, manager_id, manager_name, phone_number, pin_hash):
+        if not self.__connection_check():
+            return False
+        try:
+            self.__cursor.execute("""
+                INSERT INTO managers (manager_id, manager_name, phone_number, pin_hash)
+                VALUES (%s, %s, %s, %s);
+            """, (manager_id, manager_name, phone_number, pin_hash))
+            self.__connection.commit()
+            return True
+        except pg8000.dbapi.Error as error:
+            print(f"Database operations failed, due to {error}")
+            self.__connection.rollback()
+            return False
+        except Exception as error:
+            print(f"UNEXPECTED ERROR : {error}")
+            self.__connection.rollback()
+            return False
+
+    def fetch_all_managers(self):
+        if not self.__connection_check():
+            return False
+        try:
+            self.__cursor.execute("""
+                SELECT manager_id, manager_name, phone_number
+                FROM managers ORDER BY manager_id;
+            """)
+            columns = [column[0] for column in self.__cursor.description]
+            return [dict(zip(columns, row)) for row in self.__cursor.fetchall()]
+        except pg8000.dbapi.Error as error:
+            print(f"Database operations failed, due to {error}")
+            return False
+        except Exception as error:
+            print(f"UNEXPECTED ERROR : {error}")
+            return False
+
+    def create_additional_account(self, account_id, customer_id, account_type, pin_hash, balance):
+        if not self.__connection_check():
+            return False
+        try:
+            self.__cursor.execute("""
+                INSERT INTO accounts (account_id, customer_id, account_type, pin_hash, balance, account_status)
+                VALUES (%s, %s, %s, %s, %s, 'ACTIVE');
+            """, (account_id, customer_id, account_type, pin_hash, balance))
+            self.__connection.commit()
+            return True
+        except pg8000.dbapi.Error as error:
+            print(f"Database operations failed, due to {error}")
+            self.__connection.rollback()
+            return False
+        except Exception as error:
+            print(f"UNEXPECTED ERROR : {error}")
+            self.__connection.rollback()
+            return False
+
+    def update_account_status(self, account_id, status):
+        if status not in {"ACTIVE", "FROZEN", "CLOSED"} or not self.__connection_check():
+            return False
+        try:
+            self.__cursor.execute("""
+                UPDATE accounts SET account_status = %s
+                WHERE account_id = %s AND account_status <> 'CLOSED';
+            """, (status, account_id))
+            if self.__cursor.rowcount != 1:
+                self.__connection.rollback()
+                return False
+            self.__connection.commit()
+            return True
+        except pg8000.dbapi.Error as error:
+            print(f"Database operations failed, due to {error}")
+            self.__connection.rollback()
+            return False
+        except Exception as error:
+            print(f"UNEXPECTED ERROR : {error}")
+            self.__connection.rollback()
+            return False
+
     def inserting_customer_details(self,account):
         if not self.__connection_check():
             return False
@@ -112,6 +259,54 @@ class DatabaseOperations:
 
     def bank_statement(self,account_id):
         return self.__fetching_statements(account_id)
+
+    
+    def fetch_transactions(self, transaction_id=None, account_id=None, transaction_type=None):
+
+        if not self.__connection_check():
+            return False
+
+        try:
+            if transaction_id is not None:
+                self.__cursor.execute(
+                    "SELECT * FROM transactions WHERE transaction_id = %s",
+                    (transaction_id,)
+                )
+
+            elif account_id is not None:
+                self.__cursor.execute(
+                    """SELECT * FROM transactions
+                    WHERE from_account_id = %s OR to_account_id = %s
+                    ORDER BY transaction_date DESC""",
+                    (account_id, account_id)
+                )
+
+            elif transaction_type is not None:
+                self.__cursor.execute(
+                    "SELECT * FROM transactions WHERE transaction_type = %s",
+                    (transaction_type,)
+                )
+
+            else:
+                self.__cursor.execute(
+                    """SELECT * FROM transactions
+                    ORDER BY transaction_date DESC"""
+                )
+
+            columns = [column[0] for column in self.__cursor.description]
+
+            return [
+                dict(zip(columns, row))
+                for row in self.__cursor.fetchall()
+            ]
+
+        except pg8000.dbapi.Error as error:
+            print(f"Database operations failed: {error}")
+            return False
+        except Exception as error:
+            print(f"UNEXPECTED ERROR : {error}")
+            return False
+
 
     def __fetching_statements(self,account_id):
         if not self.__connection_check():

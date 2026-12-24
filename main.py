@@ -1,8 +1,44 @@
 #main program file
+import getpass
 from creating_account import CreateAccount
 from customer import CustomerOperations
 from pin_security import PasswordCoding
 from database_operations import DatabaseOperations
+from manager_menu import ManagerMenu
+
+
+def manager_login(database, hashing):
+    manager_id = input("Manager ID => ").strip().upper()
+    manager = database.fetch_single_record("managers", "manager_id", manager_id)
+    if manager is False:
+        return False
+    if manager is None:
+        print("!----- MANAGER DATA NOT FOUND -----!")
+        input("press ENTER to continue ...")
+        return False
+
+    attempts = 3
+    while attempts > 0:
+        pin = getpass.getpass("Manager PIN => ").strip()
+        if not pin.isdigit() or len(pin) != 4:
+            attempts -= 1
+            print(f"!----- INVALID PIN; {attempts} ATTEMPTS REMAINING -----!")
+            continue
+
+        verification = hashing.verify_pin(pin, manager["pin_hash"])
+        if verification:
+            print("Manager authenticated successfully.")
+            input('press ENTER to continue ...')
+            return True
+        if verification is None:
+            return False
+
+        attempts -= 1
+        print(f"!----- INCORRECT PIN; {attempts} ATTEMPTS REMAINING -----!")
+
+    print("!----- MAXIMUM LOGIN ATTEMPTS REACHED -----!")
+    input('press ENTER to continue ...')
+    return False
 
 database = DatabaseOperations()
 try:
@@ -18,10 +54,11 @@ try:
         print("*" * 35)
         print("1. Create Account")
         print("2. Customer Operations")
-        print("3. Exit")
+        print("3. Manager")
+        print("4. Exit")
         print("-" * 35)
 
-        choice = input("Select an option (1-3) => ").strip().upper()
+        choice = input("Select an option (1-4) => ").strip().upper()
 
         if choice in ('1', 'CREATE ACCOUNT','CA'):
             account = CreateAccount(database, hashing)
@@ -35,12 +72,16 @@ try:
 
         elif choice in ('2', 'CUSTOMER OPERATIONS', 'CO'):
             CustomerOperations(database, hashing)
+
+        elif choice in ('3', 'MANAGER', 'MO'):
+            if manager_login(database, hashing):
+                ManagerMenu(database, hashing)
         
-        elif choice in ('3', 'EXIT'):
+        elif choice in ('4', 'EXIT'):
             print("&----- Thank you for using BankNexus Application -----&")
             break
         
         else:
-            print("!----- INVALID CHOICE! Please enter 1, 2, or 3 -----!")
+            print("!----- INVALID CHOICE! Please enter 1, 2, 3, or 4 -----!")
 finally:
     database.close()
