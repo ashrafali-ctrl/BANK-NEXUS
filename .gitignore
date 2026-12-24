@@ -5,3 +5,4 @@ test_pin.py
 test_postgres.py
 db_table_creation.py
 customers_info.txt
+managers_info.txt
