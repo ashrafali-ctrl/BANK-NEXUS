@@ -4,14 +4,17 @@ import getpass
 
 password_hasher = PasswordHasher()
 class PasswordCoding:
+    # Set up PIN security with the database.
     def __init__(self, database):
         self._database = database
 
+    # Create a secure hash for a PIN.
     def __hashing_pin(self,pin): #receives pin and generates a salted argon2 hash
             return password_hasher.hash(pin) #returns coded pin
             
             
 
+    # Check a PIN against its stored hash.
     def verify_pin(self,pin,stored_hash):
         try:
             return password_hasher.verify(stored_hash, pin)
@@ -22,6 +25,7 @@ class PasswordCoding:
             return False
         
 
+    # Load the stored PIN hash for an account.
     def __db_pin(self,account_id):
         self._data=self._database.fetch_single_record('accounts','account_id',account_id)
         if self._data is False:
@@ -35,11 +39,13 @@ class PasswordCoding:
         return self._pin
 
     
+    # Create and return a hashed PIN.
     def hash_pin(self,pin):
         self._coded_pin = self.__hashing_pin(pin)
         return self._coded_pin
 
     
+    # Collect and validate a new PIN.
     def creating_pin(self,creating_account):
         print("+" + "-" * 41 + "+")
         print("|" + " " * 12 + "PIN CREATION" + " " * 17 + "|")
@@ -62,6 +68,7 @@ class PasswordCoding:
             else:
                 print("| ! PIN MUST CONTAIN EXACTLY 4 DIGITS.  !|")
 
+    # Verify the customer PIN for the given account.
     def checking_pin(self, account_id):
         self._stored_hash = self.__db_pin(account_id)
 
@@ -110,6 +117,7 @@ class PasswordCoding:
         input('=>  press ENTER to continue ...')
         return False
 
+    # Guide the customer through setting a replacement PIN.
     def __recreating_pin(self,account_id):
         self._stored_hash=self.__db_pin(account_id)
         if self._stored_hash is None:
@@ -160,6 +168,7 @@ class PasswordCoding:
                 print(f"Remaining attempts: {attempts}")
         print("--- YOU HAVE REACHED MAXIMUM ATTEMPTS, SO TRY AGAIN LATER ---")
         return None
+    # Change the PIN for the selected account.
     def changing_pin(self,account_id):
         self.__recreating_pin(account_id)
 

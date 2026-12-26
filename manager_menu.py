@@ -1,14 +1,17 @@
+import os
 from manager_operations import ManagerOperations
 from transaction_management import TransactionManagement
 from security_management import SecurityManagement
 from manager_management import ManagerManagement
 
 class ManagerMenu:
+    # Set up the manager menu.
     def __init__(self, database, hashing):
         self.database = database
         self.hashing=hashing
         self.run()
 
+    # Display and handle the manager menu options.
     def run(self):
         while True:
             print("\n" + "=" * 42)
@@ -22,22 +25,24 @@ class ManagerMenu:
             print("=" * 42)
 
             choice = input("Select an option => ").strip()
+            
 
-            if choice == "1":
+            if choice in ('1', 'cm', 'am', 'customer management', 'account management'):
                 ManagerOperations(self.database,self.hashing)
 
-            elif choice == "2":
+            elif choice in ('2', 'tm', 'transaction management'):
                 TransactionManagement(self.database)
 
-            elif choice == "3":
+            elif choice in ('3', 'sm', 'security management'):
                 SecurityManagement(self.database, self.hashing)
 
-            elif choice == "4":
+            elif choice in ('4', 'mm', 'manager management'):
                 ManagerManagement(self.database, self.hashing)
 
             elif choice == "5":
                 print("Manager logged out successfully.")
                 input('press ENTER to continue ...')
+                os.system('cls')
                 return
 
             else:

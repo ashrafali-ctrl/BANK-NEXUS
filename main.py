@@ -7,6 +7,7 @@ from database_operations import DatabaseOperations
 from manager_menu import ManagerMenu
 
 
+# Verify a manager login and open manager operations.
 def manager_login(database, hashing):
     manager_id = input("Manager ID => ").strip().upper()
     manager = database.fetch_single_record("managers", "manager_id", manager_id)

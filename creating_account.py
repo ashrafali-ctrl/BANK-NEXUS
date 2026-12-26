@@ -2,12 +2,14 @@
 from datetime import datetime
 import random
 class CreateAccount:
+    # Set up account creation and collect customer details.
     def __init__(self,database,hashing):
         self.database=database
         self.hashing=hashing
         self.customer_info()
 
         
+    # Collect the information required to create a customer.
     def customer_info(self):
                 while True:
                     self.cname=input("Enter your Name => ").strip()
@@ -47,10 +49,12 @@ class CreateAccount:
                 input('=> PRESS ENTER TO STORE DATA INTO DATA-BASE : ')
                 return True
     
+    # Generate a new account number.
     def account_number(self):
         account_number=random.randint(1000000000,9999999999)
         self.account_id=str(account_number)
 
+    # Check that the account ID is valid and available.
     def validate_account_id(self):
         while True:
             self.data=self.database.fetch_single_record('accounts','account_id',self.account_id)
@@ -61,6 +65,7 @@ class CreateAccount:
             else:
                 return True
     
+    # Collect a valid initial deposit amount.
     def intial_deposite(self):
         while True:
             self.amount=input("Intial Deposite = ")
@@ -75,9 +80,11 @@ class CreateAccount:
                 print("!- INVALID -!")
 
 
+    # Generate a customer ID.
     def customer_id_generation(self):
         self.customer_id = "C" + str(random.randint(1, 9999)).zfill(4)
 
+    # Check that the customer ID is valid and available.
     def validating_customer_id(self):
         while True:
             self.data=self.database.fetch_single_record('customers','customer_id',self.customer_id)
@@ -88,6 +95,7 @@ class CreateAccount:
             else:
                 return True
     
+    # Collect and validate the customer date of birth.
     def DOB(self):
         while True:
             try:
@@ -102,6 +110,7 @@ class CreateAccount:
                 print("Your Date of Birth : ",self.date_of_birth)
                 break
 
+    # Collect and validate the customer mobile number.
     def mobile_num(self):
         while True:
             self.phone_number=input("Enter your phone number : ")
@@ -117,9 +126,11 @@ class CreateAccount:
             else:
                 print("!----- INVALID DATA ENTERED -----!")
     
+    # Record the account creation time.
     def time(self):
         self.created_at= datetime.now()
 
+    # Validate the customer and account information.
     def validate(self):
             if not self.validating_customer_id():
                 return False
@@ -127,11 +138,13 @@ class CreateAccount:
                 return False
             return True
 
+    # Append the account details to the local customer file.
     def details_into_file(self, pin):
         """Append the account identifiers and PIN to the owner's local record."""
         with open("customers_info.txt", "a", encoding="utf-8") as customers_info:
             customers_info.write(str([[self.customer_id, self.account_id, pin]]) + "\n")
 
+    # Display the collected account information.
     def account_info(self):
         print("+" + "-" * 48 + "+")
         print("|" + " " * 15 + "ACCOUNT INFORMATION" + " " * 14 + "|")

@@ -1,15 +1,19 @@
+    # Close the selected account.
 """Interactive manager tools for customer and account administration."""
 import getpass
 import random
+import os
 from transaction_management import TransactionManagement
 
 
 class ManagerOperations:
+    # Set up manager operations and start the menu.
     def __init__(self, database, hashing):
         self.database = database
         self.hashing = hashing
         self.run()
 
+    # Display and handle manager operation options.
     def run(self):
         actions = {
             "1": self.view_customers,
@@ -29,8 +33,9 @@ class ManagerOperations:
                                    ("7", "Exit")):
                 print(f"{number}. {label}")
             print("=" * 40)
-            choice = input("Select an option => ").strip()
-            if choice == "7":
+            choice = input("Select an option (only with NUMBERS) => ").strip()
+            os.system('cls')
+            if choice in ('7','exit'):
                 return
             action = actions.get(choice)
             if action:
@@ -39,6 +44,7 @@ class ManagerOperations:
                 print("!----- INVALID CHOICE -----!")
 
     
+    # Display customer records.
     def view_customers(self):
         customers = self.database.fetch_all_records("customers")
 
@@ -58,8 +64,10 @@ class ManagerOperations:
 
         print("=" * 107)
         input("Press ENTER to continue...")
+        os.system('cls')
 
 
+    # Find and display a customer by ID.
     def search_customer(self):
         customer_id = input("Enter customer ID => ").strip().upper()
         customer = self.database.fetch_single_record("customers", "customer_id", customer_id)
@@ -77,8 +85,10 @@ class ManagerOperations:
             print('-' * 10,"Accounts",'-'*10)
             self._print_accounts(accounts)
         input('=> press ENTER to continue ...')
+        os.system('cls')
 
    
+    # Display account records.
     def view_accounts(self):
         accounts = self.database.fetch_all_records("accounts")
 
@@ -98,13 +108,17 @@ class ManagerOperations:
 
         print("=" * 81)
         input("Press ENTER to continue...")
+        os.system('cls')
 
 
+
+    # Print account records in a readable format.
     @staticmethod
     def _print_accounts(accounts):
         if not accounts:
             print("No accounts found.")
             input('=> press ENTER to continue ...')
+            os.system('cls')
             return
         for account in accounts:
             print("-" * 60)
@@ -113,6 +127,7 @@ class ManagerOperations:
                     print(f"| {key.replace('_', ' ').title():<20}: {value}|")
     
 
+    # Collect details and create another customer account.
     def create_additional_account(self):
         customer_id = input("Existing customer ID => ").strip().upper()
         customer = self.database.fetch_single_record("customers", "customer_id", customer_id)
@@ -120,10 +135,14 @@ class ManagerOperations:
             return
         if customer is None:
             print("!----- CUSTOMER NOT FOUND -----!")
+            input('press ENTER to continue ...')
+            os.system('cls')
             return
         account_type = input("Account type (SAVINGS/CURRENT) => ").strip().upper()
         if account_type not in {"SAVINGS", "CURRENT"}:
             print("!----- INVALID ACCOUNT TYPE -----!")
+            input('press ENTER to continue ...')
+            os.system('cls')
             return
         while True:
             opening_balance = input("Initial deposit (minimum Rs. 1/-) => ").strip()
@@ -152,6 +171,7 @@ class ManagerOperations:
         input('=> press ENTER to create account ...')
         if self.database.create_additional_account(account_id, customer_id, account_type, pin_hash, int(opening_balance)):
             print(f"Account created successfully. Account ID: {account_id}")
+            # Append the new account details to the local customer file.
             def details_into_file(customer_id, account_id, pin):
                     with open("customers_info.txt", "a", encoding="utf-8") as customers_info:
                         customers_info.write(str([[customer_id, account_id, pin]]) + "\n")
@@ -160,8 +180,10 @@ class ManagerOperations:
         else:
             print("!----- FAILED TO CREATE ACCOUNT -----!")
         input('=> press ENTER to continue ...')
+        os.system('cls')
 
     
+    # Change an account status after selecting an option.
     def manage_account_status(self):
         account_id = input("Account ID => ").strip()
         account = self.database.fetch_single_record("accounts", "account_id", account_id)
@@ -170,23 +192,28 @@ class ManagerOperations:
         if account is None:
             print("!----- ACCOUNT NOT FOUND -----!")
             input('=> press ENTER to continue ...')
+            os.system('cls')
             return
         if account["account_status"] == "CLOSED":
             print("!----- CLOSED ACCOUNTS CANNOT BE REACTIVATED -----!")
             input('=> press ENTER to continue ...')
+            os.system('cls')
             return
         print(f"Current status: {account['account_status']}")
         status = input("Update status (ACTIVE/FROZEN) => ").strip().upper()
         if status not in {"ACTIVE", "FROZEN"}:
             print("!----- INVALID STATUS -----!")
             input('=> press ENTER to continue ...')
+            os.system('cls')
             return
         if self.database.update_account_status(account_id, status):
             print(f"Account status changed to {status}.")
         else:
             print("!----- FAILED TO UPDATE ACCOUNT STATUS -----!")
         input('=> press ENTER to continue ...')
+        os.system('cls')
 
+    # Close the selected account.
     def close_account(self):
         account_id = input("Account ID to close => ").strip()
      #   customer_id = input("Customer ID for verification => ").strip().upper()
@@ -197,21 +224,26 @@ class ManagerOperations:
         if account is None:
             print("!----- ACCOUNT NOT FOUND  -----!")
             input('=> press ENTER to continue ...')
+            os.system('cls')
             return
         if account["account_status"] == "CLOSED":
             print("Account is already closed.")
             input('=> press ENTER to continue ...')
+            os.system('cls')
             return
         if account["balance"] != 0:
             print("Account must have a zero balance before it can be closed.")
             input('=> press ENTER to continue ...')
+            os.system('cls')
             return
         if input(f"Type CLOSE {account_id} to confirm => ").strip() != f"CLOSE {account_id}":
             print("Account closure cancelled.")
             input('=> press ENTER to continue ...')
+            os.system('cls')
             return
         if self.database.update_account_status(account_id, "CLOSED"):
             print("Account closed successfully; transaction history is retained.")
         else:
             print("!----- FAILED TO CLOSE ACCOUNT -----!")
         input('=> press ENTER to continue ...')
+        os.system('cls')

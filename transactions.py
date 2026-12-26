@@ -2,6 +2,7 @@ from datetime import datetime
 class TransactionOperations:
     """Handles secure, atomic transfers between BankNexus accounts."""
 
+    # Set up a transfer for the current account.
     def __init__(self, account_id, database, hashing):
         self._account_id = str(account_id).strip()
         self._database = database
@@ -9,9 +10,11 @@ class TransactionOperations:
         self._sender_account_data = None
         self.transaction_type='TRANSFER'
 
+    # Start the account transfer process.
     def transfer(self):
         self.__transfer_amount()
 
+    # Verify transfer details and process the amount.
     def __transfer_amount(self):
         """Authenticate the sender and transfer funds to another account."""
 
@@ -71,9 +74,10 @@ class TransactionOperations:
             break
         self.updating_records(amount)
 
+    # Update account balances and save the transfer.
     def updating_records(self,amount):
-        self.updating_status=self._database.transferring_amount(self._account_id,self.receiver_id,amount)
-        self.updated_at= datetime.now()
+       # self.updated_at= datetime.now()
+        self.updating_status=self._database.transferring_amount(self._account_id,self.receiver_id,amount,self.transaction_type)
         if not self.updating_status:
             print('! ----- PROBLEM WHILE TRAFERRING AMOUNT ----- !')
             print('! ----- NO RECORDS CHANGED ----- !')
@@ -92,14 +96,9 @@ class TransactionOperations:
             print(f"|  Amount       : Rs. {amount:<29}|")
 
             print("+" + "-" * 50 + "+")
-            self.transaction_status=self._database.update_transactions(self._account_id,self.receiver_id,self.transaction_type,amount,self.updated_at)
-            if self.transaction_status:
-                print('----- TRANSACTION RECORDED SUCCESSFULLY -----')
-            if not self.transaction_status:
-                print('WARNING : !--- FAILED TO RECORD TRANSACTION ---!')
-                return
             input("\n  Press ENTER to continue...") 
 
+    # Load and validate the sender account.
     def _load_sender_account(self):
         """Validate sender account."""
 
@@ -129,6 +128,7 @@ class TransactionOperations:
 
         return True
 
+    # Load and validate the receiver account.
     def _load_receiver_account(self):
         """Validate recipient account."""
 

@@ -1,13 +1,15 @@
 """Manager tools for PIN resets and account status review."""
 import getpass
-
+import os
 
 class SecurityManagement:
+    # Set up security management and start its menu.
     def __init__(self, database, hashing):
         self.database = database
         self.hashing = hashing
         self.run()
 
+    # Display and handle security management options.
     def run(self):
         actions = {
             "1": self.reset_customer_pin,
@@ -24,7 +26,8 @@ class SecurityManagement:
             print("4. Return to Manager Menu")
             print("=" * 42)
             choice = input("Select an option => ").strip()
-            if choice == "4":
+            os.system('cls')
+            if choice in ('4', 'exit'):
                 return
             action = actions.get(choice)
             if action:
@@ -32,14 +35,15 @@ class SecurityManagement:
             else:
                 print("!----- INVALID CHOICE -----!")
 
+    # Display accounts that are frozen.
     def view_frozen_accounts(self):
         self.view_accounts("FROZEN")
-        input('press ENTER to continue ...')
-
+    
+    # Display accounts that are closed.
     def view_closed_accounts(self):
         self.view_accounts("CLOSED")
-        input('press ENTER to continue ...')
     
+    # Collect details and reset a customer PIN.
     def reset_customer_pin(self):
         account_id = input("Customer Account ID => ").strip()
         account = self.database.fetch_single_record("accounts", "account_id", account_id)
@@ -77,7 +81,9 @@ class SecurityManagement:
         else:
             print("!----- PIN RESET FAILED; CHECK ACCOUNT STATUS AND TRY AGAIN -----!")
         input('press ENTER to continue ...')
+        os.system('cls')
 
+    # Display accounts with the requested status.
     def view_accounts(self, status):
         accounts = self.database.fetch_accounts_by_status(status)
         if accounts is False:
@@ -87,9 +93,10 @@ class SecurityManagement:
             return
 
         print("=" * 70)
-        print(f"| {'ACCOUNT ID':<16}{'CUSTOMER ID':<16}{'ACCOUNT TYPE':<18}{'STATUS':<14}|")
+        print(f"| {'ACCOUNT ID':<16}{'CUSTOMER ID':<16}{'ACCOUNT TYPE':<18}{'STATUS':<14}   |")
         print("=" * 70)
         for account in accounts:
-            print(f"| {account['account_id']:<16}{account['customer_id']:<16}{account['account_type']:<18}{account['account_status']:<14}|")
+            print(f"| {account['account_id']:<16}{account['customer_id']:<16}{account['account_type']:<18}{account['account_status']:<14}   |")
         print("=" * 70)
         input("Press ENTER to continue...")
+        os.system('cls')

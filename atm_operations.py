@@ -1,12 +1,14 @@
 from datetime import datetime
 #ATM OPERATIONS
 class ATMoperations:
+    # Set up ATM operations and load the account data.
     def __init__(self,account_id,database,hashing):
         self._database=database
         self._account_id=account_id
         self.hashing=hashing
         self._ready = self._load_account_data()
     
+    # Load the account details needed for ATM actions.
     def _load_account_data(self):
          self._account_data=self._database.fetch_single_record(
              'accounts','account_id',self._account_id)
@@ -19,18 +21,21 @@ class ATMoperations:
          self._amount=self._account_data['balance']
          return True
 
+    # Start the deposit process for the current account.
     def deposit(self):
          if not self._ready:
               print("!----- ACCOUNT DATA IS UNAVAILABLE -----!")
               return
          self.__deposit_amount()
 
+    # Start the withdrawal process for the current account.
     def withdraw(self):
          if not self._ready:
               print("!----- ACCOUNT DATA IS UNAVAILABLE -----!")
               return
          self.__withdraw_amount()
     
+    # Collect and process a deposit amount.
     def __deposit_amount(self):
         title = "DEPOSIT SECTION"
         print("\n  +" + "-" * (len(title) + 20) + "+")
@@ -91,6 +96,7 @@ class ATMoperations:
              return
         
     
+    # Collect and process a withdrawal amount.
     def __withdraw_amount(self):
         title = "WITHDRAW SECTION"
         print("\n  +" + "-" * (len(title) + 2) + "+")
@@ -156,6 +162,7 @@ class ATMoperations:
         else:
              return
 
+    # Show the current account balance.
     def check_balance(self):
         if not self._ready:
             print("!----- ACCOUNT DATA IS UNAVAILABLE -----!")
@@ -186,6 +193,7 @@ class ATMoperations:
         else:
              return
 
+    # Save the updated account balance to the database.
     def _persist_balance(self):
          if self._account_data["account_status"] in ("FROZEN", "CLOSED"):
             print(f"!----- WE'RE SORRY, YOUR ACCOUNT IS {self._account_data['account_status']} -----!")

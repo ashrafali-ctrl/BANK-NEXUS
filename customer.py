@@ -3,6 +3,7 @@ from atm_operations import ATMoperations
 from transactions import TransactionOperations
 from bank_statement import BankStatement
 class CustomerOperations:
+    # Set up customer operations and start the customer menu.
     def __init__(self,database,hashing):
         self.database=database
         self.hashing=hashing
@@ -18,6 +19,7 @@ class CustomerOperations:
         self.Atm_operations()
         
         
+    # Load the current customer account from the database.
     def record_from_db(self):
         self._data=self.database.fetch_single_record('accounts','account_id',self._account_id)
         if self._data is False:
@@ -25,6 +27,7 @@ class CustomerOperations:
             return False
         return True   
 
+    # Check whether the account can be used.
     def __checking_status(self):
         if self._data is None:
             print("!----- ACCOUNT NOT FOUND -----!")
@@ -37,6 +40,7 @@ class CustomerOperations:
         return True
 
 
+    # Show and handle the customer ATM menu.
     def Atm_operations(self):
         while True:
             print("\n  +" + "-" * 35 + "+")

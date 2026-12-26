@@ -1,9 +1,11 @@
-﻿from datetime import datetime
+from datetime import datetime
 class BankStatement:
+    # Store the account and database used for statements.
     def __init__(self,account_id,database):
         self.account_id=account_id
         self.database=database
 
+    # Fetch and display the account statement.
     def print_statement(self):
         self.accounts=self.database.fetch_single_record('accounts','account_id',self.account_id)
         if not self.accounts:
@@ -16,11 +18,13 @@ class BankStatement:
             return False
 
         self.transactions=self.database.bank_statement(self.account_id)
-        self.__bank_statement_printing(self.transactions)
+        if not self.__bank_statement_printing(self.transactions):
+            return False
         return True
     
     
 
+    # Format and print the transaction statement.
     def __bank_statement_printing(self, transactions):
 
         print("\n" + "=" * 85)
@@ -46,9 +50,11 @@ class BankStatement:
 
         if transactions is False:
             print("DATABASE ERROR: Unable to fetch transactions.")
+            return False
 
-        elif transactions is None:
+        elif not transactions:
             print("NO TRANSACTIONS FOUND")
+            return True
 
         else:
 
