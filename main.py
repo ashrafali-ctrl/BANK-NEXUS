@@ -1,4 +1,5 @@
 #main program file
+import os
 import getpass
 from creating_account import CreateAccount
 from customer import CustomerOperations
@@ -66,6 +67,8 @@ try:
             if account.creating_status is not False:
                 if database.inserting_customer_details(account):
                     print("*----- DATA STORED SUCCESSFULLY -----*")
+                    input('press ENTER to continue ...')
+                    os.system('cls')
                 else:
                     print("!----- FAILED TO STORE DATA -----!")
             else:

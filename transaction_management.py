@@ -31,7 +31,7 @@ class TransactionManagement:
             print("=" * 42)
             choice = input("Select an option => ").strip()
             os.system('cls')
-            if choice == "7":
+            if choice in ('7',"exit"):
                 return
             action = actions.get(choice)
             if action is None:

@@ -39,7 +39,7 @@ class ManagerMenu:
             elif choice in ('4', 'mm', 'manager management'):
                 ManagerManagement(self.database, self.hashing)
 
-            elif choice == "5":
+            elif choice in ('5','exit'):
                 print("Manager logged out successfully.")
                 input('press ENTER to continue ...')
                 os.system('cls')

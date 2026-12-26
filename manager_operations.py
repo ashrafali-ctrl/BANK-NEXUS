@@ -77,9 +77,9 @@ class ManagerOperations:
             print("!----- CUSTOMER NOT FOUND -----!")
             input('=> press ENTER to continue ...')
             return
+        print('-' * 10,"Customer Info",'-'*10)
         for key, value in customer.items():
-            print('-' * 10,"Customer Info",'-'*10)
-            print(f"| {key.replace('_', ' ').title():<20}: {value}|")
+            print(f"| {key.replace('_', ' ').title():<20}: {value}")
         accounts = self.database.fetch_customer_accounts(customer_id)
         if accounts is not False:
             print('-' * 10,"Accounts",'-'*10)
@@ -124,7 +124,7 @@ class ManagerOperations:
             print("-" * 60)
             for key, value in account.items():
                 if key != "pin_hash":
-                    print(f"| {key.replace('_', ' ').title():<20}: {value}|")
+                    print(f"| {key.replace('_', ' ').title():<20}: {value}")
     
 
     # Collect details and create another customer account.
